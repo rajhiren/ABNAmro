@@ -33,16 +33,25 @@ sub validate_file {
 
   #-- get extention of file with . to check weather it is .txt file or not
   my ($ext) = $file =~ /(\.[^.]+)$/;
+  $ext //= '';
 
-  my $is_file_valid =  ($ext eq ".txt") ? return 1 : return 0;
-
-  if ($is_file_valid) {
-    $self->{logger}->set_logs("info","Filname : $file");
-    return 1;
-  } else {
-    $self->{logger}->set_logs("error","There is wront type of file : $file");
-    return 0;
+  if ($ext ne ".txt") {
+    $self->{logger}->set_logs("error","There is wrong type of file : $file");
+    croak "Unsupported file extension for $file (expected .txt)";
   }
+
+  unless (-e $file) {
+    $self->{logger}->set_logs("error","File does not exist : $file");
+    croak "File $file does not exist";
+  }
+
+  unless (-r $file) {
+    $self->{logger}->set_logs("error","File is not readable : $file");
+    croak "File $file is not readable";
+  }
+
+  $self->{logger}->set_logs("info","Filname : $file");
+  return 1;
 }
 
 #----------------------------------------------------------------
